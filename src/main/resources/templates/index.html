@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Quiz Maker</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/styles.css}">
+
+</head>
+
+
+<body>
+
+<div class="page">
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                Q
+            </div>
+
+            <span>Quiz Maker</span>
+
+        </div>
+
+        <div class="nav-label">
+            AI-Powered Learning
+        </div>
+
+    </nav>
+
+
+    <!-- HERO -->
+
+    <main class="container">
+
+        <section class="hero">
+
+            <div class="hero-badge">
+                ✦ AI-Powered Quiz Generation
+            </div>
+
+            <h1>
+                Turn your notes into
+                <span>smart quizzes.</span>
+            </h1>
+
+            <p>
+                Upload your study material and let Gemini
+                create personalized multiple-choice questions
+                in seconds.
+            </p>
+
+        </section>
+
+
+        <!-- GENERATOR CARD -->
+
+        <section class="generator-card">
+
+            <div class="card-header">
+
+                <div>
+
+                    <h2>Create a Quiz</h2>
+
+                    <p>
+                        Upload your study material to get started.
+                    </p>
+
+                </div>
+
+                <div class="sparkle">
+                    ✦
+                </div>
+
+            </div>
+
+
+            <form id="quiz-form"
+                enctype="multipart/form-data">
+
+
+                <!-- FILE UPLOAD -->
+
+                <div class="upload-area">
+
+                    <div class="upload-icon">
+                        ↑
+                    </div>
+
+                    <h3>
+                        Upload your study material
+                    </h3>
+
+                    <p>
+                        PDF, DOCX or TXT
+                    </p>
+
+                    <label
+                        for="file"
+                        class="upload-button">
+
+                        Choose File
+
+                    </label>
+
+                    <input
+                        type="file"
+                        id="file"
+                        name="file"
+                        accept=".pdf,.docx,.txt,.csv"
+                        required
+                        hidden>
+
+                    <div
+                        id="file-name"
+                        class="file-name">
+
+                        No file selected
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUESTION COUNT -->
+
+                <div class="form-section">
+
+                    <label
+                        for="questionCount">
+
+                        Number of questions
+
+                    </label>
+
+                    <p class="field-description">
+                        Choose how many questions Gemini should generate.
+                    </p>
+
+                    <select
+                        id="questionCount"
+                        name="questionCount">
+
+                        <option value="10">
+                            10 questions
+                        </option>
+
+                        <option value="20">
+                            20 questions
+                        </option>
+
+                        <option value="30">
+                            30 questions
+                        </option>
+
+                        <option value="40">
+                            40 questions
+                        </option>
+
+                        <option value="50">
+                            50 questions
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- SUBMIT -->
+
+                <button
+                    type="submit"
+                    id="generate-button"
+                    class="generate-button">
+
+                    <span id="button-content">
+                        Generate Quiz
+                    </span>
+
+                    <span id="button-arrow" class="arrow">
+                        →
+                    </span>
+
+                </button>
+
+                <div
+                    id="loading-container"
+                    class="loading-container">
+
+                    <div class="loading-bar">
+                        <div class="loading-progress"></div>
+                    </div>
+
+                    <p>Generating your quiz with Gemini...</p>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- FEATURES -->
+
+        <section class="features">
+
+            <div class="feature">
+
+                <div class="feature-icon">
+                    ✦
+                </div>
+
+                <div>
+
+                    <strong>
+                        AI Generated
+                    </strong>
+
+                    <p>
+                        Questions based on your material
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="feature">
+
+                <div class="feature-icon">
+                    ✓
+                </div>
+
+                <div>
+
+                    <strong>
+                        Practice Mode
+                    </strong>
+
+                    <p>
+                        Get instant feedback
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="feature">
+
+                <div class="feature-icon">
+                    ◈
+                </div>
+
+                <div>
+
+                    <strong>
+                        Exam Mode
+                    </strong>
+
+                    <p>
+                        Test yourself without hints
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <span>
+            Quiz Maker
+        </span>
+
+        <span>
+            Built for smarter studying
+        </span>
+
+    </footer>
+
+</div>
+
+
+<script>
+
+    const form =
+        document.getElementById("quiz-form");
+
+    const fileInput =
+        document.getElementById("file");
+
+    const fileName =
+        document.getElementById("file-name");
+
+
+    fileInput.addEventListener(
+        "change",
+        function () {
+
+            if (this.files.length > 0) {
+
+                fileName.textContent =
+                    this.files[0].name;
+
+                fileName.classList.add(
+                    "selected"
+                );
+
+            } else {
+
+                fileName.textContent =
+                    "No file selected";
+
+                fileName.classList.remove(
+                    "selected"
+                );
+
+            }
+
+        }
+    );
+
+
+    form.addEventListener(
+        "submit",
+        async function (event) {
+
+            event.preventDefault();
+
+
+            const file =
+                fileInput.files[0];
+
+
+            if (!file) {
+
+                alert(
+                    "Please select a study material file."
+                );
+
+                return;
+
+            }
+
+
+            const questionCount =
+                Number(
+                    document.getElementById(
+                        "questionCount"
+                    ).value
+                );
+
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "file",
+                file
+            );
+
+
+            formData.append(
+                "numberOfQuestions",
+                questionCount
+            );
+
+
+            const button =
+                document.getElementById(
+                    "generate-button"
+                );
+
+            const buttonContent =
+                document.getElementById(
+                    "button-content"
+                );
+
+            const buttonArrow =
+                document.getElementById(
+                    "button-arrow"
+                );
+
+            const loadingContainer =
+                document.getElementById(
+                    "loading-container"
+                );
+
+
+            /*
+            * Disable button.
+            */
+
+            button.disabled = true;
+
+
+            /*
+            * Turn button grey.
+            */
+
+            button.classList.add(
+                "loading"
+            );
+
+
+            /*
+            * Change button text.
+            */
+
+            buttonContent.textContent =
+                "Generating Quiz...";
+
+
+            /*
+            * Hide arrow.
+            */
+
+            buttonArrow.style.display =
+                "none";
+
+
+            /*
+            * Show loading bar.
+            */
+
+            loadingContainer.style.display =
+                "block";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/gemini/generate",
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    const errorText =
+                        await response.text();
+
+                    throw new Error(
+                        errorText ||
+                        "Quiz generation failed."
+                    );
+
+                }
+
+
+                const questions =
+                    await response.json();
+
+
+                sessionStorage.setItem(
+                    "quizQuestions",
+                    JSON.stringify(questions)
+                );
+
+
+                window.location.href =
+                    "/quiz";
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Could not generate quiz:\n\n" +
+                    error.message
+                );
+
+
+                button.disabled = false;
+
+                button.classList.remove(
+                    "loading"
+                );
+
+                buttonContent.textContent =
+                    "Generate Quiz";
+
+                buttonArrow.style.display =
+                    "inline";
+
+                loadingContainer.style.display =
+                    "none";
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>
